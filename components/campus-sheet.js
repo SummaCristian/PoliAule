@@ -11,11 +11,14 @@
 //     glued to the sheet through the `campussheetresize` event;
 //   - opening a collapsed sheet when a building is selected.
 //
-// On mobile it asks Vitrium to reach under Safari's toolbar (`underToolbar`:
-// iOS 26+ Safari on a recognised iPhone, down to the screen's bottom edge with
-// its bottom corners following the screen's). The Campus tab never scrolls the
-// page, which that needs. Its heights (`height`, `detentHeight`, `onResize`)
-// stay the part above the usual bottom edge, so the map's padding is unchanged.
+// On mobile it asks Vitrium to reach the screen's bottom edge, its bottom
+// corners following the screen's (`underToolbar`, on a recognised iPhone): under
+// Safari's translucent toolbar in iOS 26+ Safari, which needs a page that doesn't
+// scroll (the Campus tab never scrolls it; `true` rather than the default 'auto',
+// as the page is held still by touch-action, not overflow), and past the bottom
+// safe area in the home-screen app. Its heights (`height`, `detentHeight`,
+// `onResize`) stay the part above the usual bottom edge, so the map's padding is
+// unchanged.
 //
 // Lives inside #search-classrooms-container, alongside the map (see
 // components/campus-map.js) and above it, below the header / footer /
@@ -127,8 +130,9 @@ const headerClearance = () => {
   return header ? Math.ceil(header.getBoundingClientRect().bottom) + HEADER_AIR : 0;
 };
 
-// Whether the mobile sheet reaches under Safari's toolbar (Vitrium decides the
-// same way): it then has nothing to be concentric with at the bottom.
+// Whether the mobile sheet reaches the screen's bottom edge, under Safari's
+// toolbar or in the home-screen app (layout 'standalone'): Vitrium decides the
+// same way. It then has nothing to be concentric with at the bottom.
 const underToolbar = () => !desktopMQ.matches && !!safariScreenGeometry();
 
 const geometryKey = () => `${navMetrics.tabbarHeight}|${navMetrics.outerInset}|${headerClearance()}|${innerHeight}|${underToolbar()}`;
@@ -141,7 +145,7 @@ function readNavMetrics() {
 }
 
 function mobileGeometry() {
-  // Under Safari's toolbar the tab bar floats well inside the sheet: plain sides,
+  // Reaching the screen's edge, the tab bar floats well inside the sheet: plain sides,
   // the open sheet's corner on top (Vitrium follows the screen's at the bottom).
   if (underToolbar()) return { inset: [0, 0], radius: [PLAIN_RADIUS, PLAIN_RADIUS] };
   const { tabbarHeight, outerInset } = navMetrics;

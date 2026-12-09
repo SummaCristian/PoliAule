@@ -11,10 +11,16 @@
 //     glued to the sheet through the `campussheetresize` event;
 //   - opening a collapsed sheet when a building is selected.
 //
+// On mobile it asks Vitrium to reach under Safari's toolbar (`underToolbar`:
+// iOS 26+ Safari on a recognised iPhone, down to the screen's bottom edge with
+// its bottom corners following the screen's). The Campus tab never scrolls the
+// page, which that needs. Its heights (`height`, `detentHeight`, `onResize`)
+// stay the part above the usual bottom edge, so the map's padding is unchanged.
+//
 // Lives inside #search-classrooms-container, alongside the map (see
 // components/campus-map.js) and above it, below the header / footer /
 // bottom-nav chrome.
-import { createSheet, DEFAULT_SHEET_DETENTS } from 'vitrium';
+import { createSheet, DEFAULT_SHEET_DETENTS, safariScreenGeometry } from 'vitrium';
 import { t } from '../i18n.js';
 import { initCampusBuildingsPage } from './campus-buildings.js';
 
@@ -121,7 +127,11 @@ const headerClearance = () => {
   return header ? Math.ceil(header.getBoundingClientRect().bottom) + HEADER_AIR : 0;
 };
 
-const geometryKey = () => `${navMetrics.tabbarHeight}|${navMetrics.outerInset}|${headerClearance()}|${innerHeight}`;
+// Whether the mobile sheet reaches under Safari's toolbar (Vitrium decides the
+// same way): it then has nothing to be concentric with at the bottom.
+const underToolbar = () => !desktopMQ.matches && !!safariScreenGeometry();
+
+const geometryKey = () => `${navMetrics.tabbarHeight}|${navMetrics.outerInset}|${headerClearance()}|${innerHeight}|${underToolbar()}`;
 
 function readNavMetrics() {
   if (desktopMQ.matches) return;
@@ -131,6 +141,9 @@ function readNavMetrics() {
 }
 
 function mobileGeometry() {
+  // Under Safari's toolbar the tab bar floats well inside the sheet: plain sides,
+  // the open sheet's corner on top (Vitrium follows the screen's at the bottom).
+  if (underToolbar()) return { inset: [0, 0], radius: [PLAIN_RADIUS, PLAIN_RADIUS] };
   const { tabbarHeight, outerInset } = navMetrics;
   return {
     // Vitrium's inset is extra clearance on top of the 8px inline margin.
@@ -144,7 +157,7 @@ function mobileGeometry() {
 // sheet SHEET_BOTTOM, so a bar higher than the default leaves a wider gap than
 // GAP at the collapsed detent. The difference is how far the sheet is lifted
 // there; its top stays where it was (the height is trimmed by the same amount).
-const collapsedLift = () => desktopMQ.matches
+const collapsedLift = () => desktopMQ.matches || sheet?.extension
   ? 0
   : Math.max(0, rootPx('--lg-tabbar-bottom-offset', TABBAR_BOTTOM_DEFAULT) - GAP - SHEET_BOTTOM);
 
@@ -186,7 +199,7 @@ function build(detent) {
     })),
     detent,
     margin: { top: desktop ? headerHeightPx() + 32 + 20 : headerClearance(), bottom: SHEET_BOTTOM, inline: desktop ? 20 : PLAIN_INSET },
-    ...(desktop ? { width: 420, side: 'end' } : { geometry: mobileGeometry() }),
+    ...(desktop ? { width: 420, side: 'end' } : { geometry: mobileGeometry(), underToolbar: true }),
     onResize(height) {
       applyLift(height);
       // components/campus-map.js listens for this: any manual drag/wheel, the

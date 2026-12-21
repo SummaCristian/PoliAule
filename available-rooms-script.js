@@ -8,7 +8,7 @@ import { availableTabRooms } from './utils/secondary.js';
 export let classroomsData = [];
 
 // When the backend last ran (/v1/occupations' generated_at). A day file's own
-// generated_at only moves when its contents change (scripts/fetch.py keeps it
+// generated_at only moves when its contents change (the backend's fetch.py keeps it
 // otherwise, so its ETag holds), so it can't tell how fresh the data is.
 export let lastFetchedAt = null;
 
@@ -80,7 +80,7 @@ let commonAreas = [];
 // from a building's name (e.g. "32.1" -> "32", "B12" -> "B12", "16B" -> "16B").
 const BUILDING_ID_RE = /^([a-z]*\d+[a-z]?)/i;
 
-// Mirrors scripts/fetch.py's _building_hours_key(), so both sides resolve
+// Mirrors the backend's fetch.py _building_hours_key(), so both sides resolve
 // the same building to the same opening-hours.json entry.
 function buildingHoursKey(building) {
   const match = BUILDING_ID_RE.exec(String(building.name ?? ''));
@@ -88,7 +88,7 @@ function buildingHoursKey(building) {
 }
 
 // Resolves a building's opening hours: explicit match > campus default > global default.
-// Mirrors scripts/fetch.py's resolve_building_hours().
+// Mirrors the backend's fetch.py resolve_building_hours().
 function resolveBuildingHours(building, campusId, openingHours) {
   const key = buildingHoursKey(building);
   if (openingHours.buildings[key]) return openingHours.buildings[key];
@@ -591,7 +591,7 @@ export function getClassroomStatusNow(classroomId) {
     if (opening.closed || currentTime < opening.opens || currentTime >= opening.closes) return 'closed';
   }
 
-  // No source had its schedule today (scripts/fetch.py): unknown, not free.
+  // No source had its schedule today (the backend's fetch.py): unknown, not free.
   if (classroom.occupancy == null) return null;
   return computeClassroomStatus(classroom.occupancy, now);
 }

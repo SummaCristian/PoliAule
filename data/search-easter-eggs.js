@@ -4,7 +4,7 @@
 // typos never match, and the keywords stay out of the typo vocabulary, so an
 // egg can't surface during an ordinary search. See classroom-search-data.js.
 //
-// `rooms`: classroom ids (from data/classrooms.json), not names — ids are what
+// `rooms`: classroom ids (from /v1/classrooms), not names — ids are what
 //   favourites and photos key on, and they don't change when a room is renamed.
 // `note` (optional): replaces the row's building line; a string, or
 //   { en, it } per language.

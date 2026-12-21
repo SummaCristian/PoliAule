@@ -7,7 +7,7 @@
 
   [![Latest Release](https://img.shields.io/github/v/release/SummaCristian/poliaule?label=Release&color=blue)](https://github.com/SummaCristian/poliaule/releases/latest)
   [![Website](https://img.shields.io/website?url=https%3A%2F%2Fpoliaule.com&label=poliaule.com)](https://poliaule.com)
-  [![Fetch Occupancy](https://img.shields.io/github/actions/workflow/status/SummaCristian/poliaule/fetch-occupancy.yml?label=Data+Fetch)](https://github.com/SummaCristian/poliaule/actions/workflows/fetch-occupancy.yml)
+  [![Fetch Occupancy](https://img.shields.io/github/actions/workflow/status/SummaCristian/PoliAule-Backend/fetch-occupancy.yml?label=Data+Fetch)](https://github.com/SummaCristian/PoliAule-Backend/actions/workflows/fetch-occupancy.yml)
   [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)](./LICENSE)
 </div>
 
@@ -68,13 +68,13 @@ Early every morning, then hourly during the day, a scheduled job scrapes fresh o
 GitHub Actions → PoliMi online services → Cloudflare R2 → API Worker → your browser
 ```
 
-The frontend is plain HTML, CSS and JavaScript bundled by Vite, built on [Vitrium](https://github.com/SummaCristian/Vitrium), a Liquid Glass-inspired design system that grew out of this project.
+That data side lives in its own repository, [PoliAule-Backend](https://github.com/SummaCristian/PoliAule-Backend). This one is the app: plain HTML, CSS and JavaScript bundled by Vite, built on [Vitrium](https://github.com/SummaCristian/Vitrium), a Liquid Glass-inspired design system that grew out of this project.
 
-More in the docs: [architecture](./docs/architecture.md), [frontend](./docs/frontend.md) and the public [API](./docs/api.md).
+More in the docs: [architecture](./docs/architecture.md), [frontend](./docs/frontend.md) and the public [API](https://github.com/SummaCristian/PoliAule-Backend/blob/main/docs/api.md).
 
 ## Contributing
 
-PoliAule is open source under the [MIT license](./LICENSE). The app, the data pipeline and the deployment setup all live in this repository.
+PoliAule is open source under the [MIT license](./LICENSE). This repository holds the app; the data pipeline and the API are in [PoliAule-Backend](https://github.com/SummaCristian/PoliAule-Backend).
 
 Found a bug or have an idea? [Open an issue](https://github.com/SummaCristian/poliaule/issues). Want to contribute? Pick an open issue, or start from the [docs](./docs/) to find your way around.
 

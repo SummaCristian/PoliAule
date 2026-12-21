@@ -22,6 +22,29 @@
      and the page content above it at z-index: 1 (rule below), which paints in
      the same order without isolating the overlay. */
   position: relative;
+  /* No still reflection on this page: its glass sits over the photo, the tinted
+     gradient and the Mapbox canvas, none of which a still reflection (drawn once
+     from the layout's flat backgrounds, no images) can see, so its rim would take
+     the page's colour instead. Floating glass (the back and star buttons) keeps
+     the live one, which samples what is really behind it. */
+  --lg-reflection-static: 0;
+
+  /* No HDR specular here. On displays with headroom Vitrium takes the rim's top
+     and bottom edges past white (--lg-specular: display-p3 200%), which over the
+     photo reads as hard white lines around every section. SDR white keeps the
+     glass edge. --lg-highlight is resolved where Vitrium defines it (:root), so
+     it is restated here from the SDR value; same shadows as tokens.css. */
+  --lg-specular: rgb(255 255 255);
+  --lg-rim-top: var(--lg-specular);
+  --lg-highlight:
+    inset calc(var(--lg-rim-side-x) * -1px) 0 0 0 color-mix(in display-p3, var(--lg-rim-side) 50%, transparent),
+    inset calc(var(--lg-rim-side-x) * -1px) 0 0 calc(var(--lg-rim-side-blur) * 0.5px) color-mix(in display-p3, var(--lg-rim-side) 30%, transparent),
+    inset calc(var(--lg-rim-side-x) * 1px) 0 0 0 color-mix(in display-p3, var(--lg-rim-side) 50%, transparent),
+    inset calc(var(--lg-rim-side-x) * 1px) 0 0 calc(var(--lg-rim-side-blur) * 0.5px) color-mix(in display-p3, var(--lg-rim-side) 30%, transparent),
+    inset 0 -1px 0 0 color-mix(in display-p3, var(--lg-rim-top) 50%, transparent),
+    inset 0 -1px 0 1px color-mix(in display-p3, var(--lg-rim-top) 30%, transparent),
+    inset 0 1px 0 0 color-mix(in display-p3, var(--lg-rim-top) 50%, transparent),
+    inset 0 1px 0 1px color-mix(in display-p3, var(--lg-rim-top) 30%, transparent);
 }
 
 #classroom-detail-overlay > :not(.detail-photo-backdrop) {
@@ -1562,46 +1585,6 @@ body.detail-open .tab-content {
   opacity: 1;
 }
 
-/* Desktop Today indicator — floats to the left of the labels pill, points right */
-.detail-desktop-today-indicator {
-  display: none; /* shown only on desktop via media query below */
-}
-
-@media (min-width: 600px) {
-  .detail-desktop-today-indicator {
-    display: block;
-    position: absolute;
-    right: calc(100% + 8px); /* 8px gap between indicator and pill */
-
-    padding: 3px 10px;
-    font-size: var(--text-75);
-    font-weight: 800;
-    white-space: nowrap;
-    cursor: default;
-
-    opacity: 0;
-    animation: detail-today-indicator-appear 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s forwards;
-
-    will-change: transform, opacity;
-    transition: scale 0.15s ease;
-  }
-
-  .detail-desktop-today-indicator.hidden {
-    display: none;
-  }
-}
-
-@keyframes detail-today-indicator-appear {
-  0% {
-    opacity: 0;
-    transform: translateX(-10px) scale(0.75);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0) scale(1);
-  }
-}
-
 /* Right column: grid lines + bar rows */
 .detail-schedule-bars {
   position: relative;
@@ -1827,21 +1810,6 @@ body.detail-open .tab-content {
   border-color: color-mix(in srgb, #e53935 15%, transparent);
 }
 
-.detail-schedule-ticks .timeline-time-indicator--now {
-  position: absolute;
-  top: 1px;
-  left: var(--pos);
-  transform: translateX(-50%);
-  z-index: 10;
-  padding: 2px 8px;
-  font-size: var(--text-70);
-  font-weight: 800;
-}
-
-.detail-schedule-bar-wrapper .timeline-time-indicator--now {
-  display: none;
-}
-
 .detail-schedule-now-line {
   position: absolute;
   top: 0;
@@ -1883,26 +1851,6 @@ body.detail-open .tab-content {
   border-right: 1.5px solid color-mix(in srgb, var(--text-color-accent) 50%, transparent);
   pointer-events: none;
   z-index: 1;
-}
-
-/* From/to pill labels — shown in the ticks area on desktop */
-.detail-schedule-ticks .detail-schedule-query-indicator {
-  position: absolute;
-  top: 1px;
-  left: var(--qpos);
-  transform: translateX(-50%);
-  padding: 2px 8px;
-  font-size: var(--text-70);
-  font-weight: 800;
-  white-space: nowrap;
-  user-select: none;
-  z-index: 10;
-  pointer-events: none;
-}
-
-/* Hidden on mobile (side indicators take over instead) */
-.detail-schedule-bar-wrapper .detail-schedule-query-indicator {
-  display: none;
 }
 
 .detail-schedule-bar-wrapper .timeline-hover-cursor {
@@ -1958,6 +1906,17 @@ body.detail-open .tab-content {
   z-index: 5;
 }
 
+/* Where the desktop Now and queried-range tags (Vitrium badges) hang from: a
+   line across the ticks, just under where a tag sits above the timeline. */
+.detail-tag-anchor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 1.6rem;
+  height: 0;
+  pointer-events: none;
+}
+
 .detail-schedule-ticks {
   position: relative;
   height: 3rem;
@@ -2001,7 +1960,6 @@ body.detail-open .tab-content {
     display: block;
   }
 
-  .detail-schedule-ticks .timeline-time-indicator--now,
   .detail-schedule-now-line {
     display: none;
   }
@@ -2035,31 +1993,6 @@ body.detail-open .tab-content {
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
-  }
-
-  .detail-today-indicator {
-    position: absolute;
-    transform: translateX(-50%);
-
-    padding: 2px 10px;
-    font-size: var(--text-75);
-    font-weight: 800;
-    white-space: nowrap;
-    transform-origin: bottom center;
-
-    opacity: 0;
-    animation: today-indicator-appear 0.65s linear 0.35s forwards;
-
-    will-change: transform, scale;
-    transition: scale 0.15s ease;
-  }
-
-  .detail-today-indicator.hidden {
-    display: none;
-  }
-
-  .detail-today-indicator:hover {
-    scale: 1.05;
   }
 
   /* Container: column — selector on top, then time axis + bar below */
@@ -2110,50 +2043,6 @@ body.detail-open .tab-content {
     top: var(--pos);
     transform: translateY(-50%);
     text-align: right;
-  }
-
-  /* Now indicator: outside the bar, to the right, arrow pointing left.
-     position/padding/etc. used to come from a shared, unscoped
-     .timeline-time-indicator base rule in classroom-list.css that no longer
-     exists (that file's own timeline was replaced by a simpler status bar) —
-     declaring them here directly instead of relying on that cross-file
-     dependency. */
-  .detail-schedule-bar-wrapper .timeline-time-indicator--now {
-    position: absolute;
-    display: block;
-    left: calc(100% + 0.5rem);
-    right: auto;
-    top: var(--pos);
-    transform: translateY(-50%);
-    transform-origin: left center;
-    padding: 2px 8px;
-    font-size: var(--text-70);
-    font-weight: 800;
-    white-space: nowrap;
-    user-select: none;
-    z-index: 10;
-    animation: now-indicator-appear-mobile 0.65s linear 0.35s forwards;
-  }
-
-  @keyframes now-indicator-appear-mobile {
-    0% {
-      opacity: 0;
-      transform: translateX(-40px) translateY(-50%) scale(0, 0);
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    25% {
-      opacity: 1;
-      transform: translateX(0) translateY(-50%) scale(0.85, 0.25);
-      animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    75% {
-      transform: translateX(0) translateY(-50%) scale(1.06, 1.08);
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    100% {
-      opacity: 1;
-      transform: translateX(0) translateY(-50%) scale(1, 1);
-    }
   }
 
   /* Grid: fills all remaining space after the ticks column */
@@ -2331,25 +2220,6 @@ body.detail-open .tab-content {
     border-bottom: 1.5px solid color-mix(in srgb, var(--text-color-accent) 50%, transparent);
   }
 
-  /* Side indicator pills to the right of the bar (mirror the "now" indicator) */
-  .detail-schedule-ticks .detail-schedule-query-indicator {
-    display: none;
-  }
-
-  .detail-schedule-bar-wrapper .detail-schedule-query-indicator {
-    display: block;
-    position: absolute;
-    left: calc(100% + 0.5rem);
-    top: var(--qpos);
-    transform: translateY(-50%);
-    padding: 2px 8px;
-    font-size: var(--text-70);
-    font-weight: 800;
-    white-space: nowrap;
-    user-select: none;
-    z-index: 10;
-    pointer-events: none;
-  }
 }
 
 /* ── Skeleton loading ─────────────────────────────────────────────── */

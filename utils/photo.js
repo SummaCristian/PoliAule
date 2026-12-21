@@ -15,7 +15,7 @@ export async function fetchPhotoUrl(classroomId) {
 
 /**
  * The room's thumbnail URL, without marking it as loaded. It's 640px on its
- * long side (scripts/fetch_photos.py writes it next to the full photo), where
+ * long side (the backend's fetch_photos.py writes it next to the full photo), where
  * the full photo is 1500x1125, about 6.7 MB once decoded, for a card ~160 CSS
  * px wide; a list of those was what made older phones stutter.
  */

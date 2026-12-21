@@ -2,7 +2,7 @@
 Builds data/building-outlines.json: each building's footprint from OpenStreetMap, as a
 small SVG path the building cards draw behind their text.
 
-For every building in data/classrooms.json, the OSM API's /map call over a tiny bbox around
+For every building in the API's /v1/classrooms, the OSM API's /map call over a tiny bbox around
 its lat/long lists the nearby `building=*` ways and multipolygon relations; each candidate's
 full geometry is fetched (/way/:id/full, /relation/:id/full), and the one whose outer ring
 contains the point wins (else the nearest one within MAX_DISTANCE_M, flagged in the output).
@@ -29,7 +29,8 @@ from pathlib import Path
 
 import httpx
 
-CLASSROOMS_FILE = Path(__file__).parent.parent / "data" / "classrooms.json"
+# The campus/building/classroom list, as the app itself loads it (owned by PoliAule-Backend).
+CLASSROOMS_URL = "https://api.poliaule.com/v1/classrooms"
 OUTPUT_FILE = Path(__file__).parent.parent / "data" / "building-outlines.json"
 OSM_API = "https://api.openstreetmap.org/api/0.6"
 
@@ -263,7 +264,7 @@ def main() -> int:
                         help="Only (re)fetch these buildings, keeping the rest of the existing file.")
     args = parser.parse_args()
 
-    campuses = json.loads(CLASSROOMS_FILE.read_text())
+    campuses = httpx.get(CLASSROOMS_URL, headers=REQUEST_HEADERS, timeout=60).raise_for_status().json()
     existing = json.loads(OUTPUT_FILE.read_text()) if OUTPUT_FILE.exists() and args.only else {}
     result: dict[str, dict] = existing
     missing = []

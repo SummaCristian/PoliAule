@@ -1,5 +1,5 @@
 // Graduation days (sessioni di laurea), from /v1/graduation-sessions
-// (scripts/fetch_graduation_sessions.py scrapes them from polimi.it's PDF).
+// (the backend's fetch_graduation_sessions.py scrapes them from polimi.it's PDF).
 //
 // Two things read them:
 //   - the graduation theme (utils/season.js, components/graduation.js), on

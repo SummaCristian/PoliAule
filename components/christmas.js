@@ -376,28 +376,41 @@ function ribbonEl(className) {
 
 const radiusOf = (el) => parseFloat(getComputedStyle(el).borderTopRightRadius) || 0;
 
-// Runs `fn(width, height)` once, the first time `el` has a size (a garland
-// needs the width it spans, which an element built off-screen doesn't have)
-const pendingSize = new WeakMap();
+// Runs `fn(width, height)` the first time `el` has a size (a garland needs the
+// width it spans, which an element built off-screen doesn't have), then again
+// whenever its width changes (a window resize, a layout switch): the art `fn`
+// made (every `decor()` it calls) is removed and `fn` redone at the new width
+const sized = new WeakMap();
+let collecting = null;
+function runSized(rec) {
+  const made = [];
+  collecting = made;
+  try { rec.fn(rec.el.offsetWidth, rec.el.offsetHeight); } finally { collecting = null; }
+  rec.made = made;
+}
 const firstSize = new ResizeObserver((entries) => {
   for (const { target, contentRect } of entries) {
-    if (!target.isConnected) { firstSize.unobserve(target); continue; }
+    const rec = sized.get(target);
+    if (!rec) { firstSize.unobserve(target); continue; }
+    if (!target.isConnected) { firstSize.unobserve(target); sized.delete(target); continue; }
     if (!contentRect.width) continue;
-    firstSize.unobserve(target);
-    const fn = pendingSize.get(target);
-    pendingSize.delete(target);
-    fn?.(target.offsetWidth, target.offsetHeight);
+    const width = target.offsetWidth;
+    if (rec.width !== null && Math.abs(width - rec.width) < 1) continue;
+    if (rec.width !== null) rec.made.forEach((n) => n.remove());
+    rec.width = width;
+    runSized(rec);
   }
 });
 
 function whenSized(el, fn) {
-  pendingSize.set(el, fn);
+  sized.set(el, { el, fn, width: null, made: [] });
   firstSize.observe(el);
 }
 
 function decor(className, html) {
   const el = document.createElement('div');
   el.className = `xm-decor ${className}`;
+  collecting?.push(el);
   el.setAttribute('aria-hidden', 'true');
   el.innerHTML = html;
   return el;

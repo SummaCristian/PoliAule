@@ -1,9 +1,10 @@
+import { createBadge } from 'vitrium';
 import { t, getLocale, onLanguageSwitch } from '../i18n.js';
 import { ChipShell } from './chip-shell.js';
 
 // <date-chip-picker> is a thin wrapper around the sliding date picker
 // (components/date-picker.js), which stays completely untouched: its markup, its
-// global stylesheet and its global selectors (#date-picker, #today-indicator,
+// global stylesheet and its global selectors (#date-picker,
 // .date-picker-container) keep working because this component uses NO shadow
 // DOM; it just relocates the existing `.date-picker` subtree into a panel.
 //
@@ -16,8 +17,12 @@ export class DateChipPicker extends HTMLElement {
   #shell = null;
   #valueMainEl = null;
   #valueMonthEl = null;
-  #todayBadgeEl = null;
+  #todayBadge = null;      // Vitrium badge on the chip's top-right corner
   #trigger = null;
+  #isToday = false;
+  #panel = null;           // the chip's morph panel, to tell when the close has settled
+  #settleRaf = 0;
+  #open = false;           // the panel is open: the chip is its panel, so the Today badge steps aside
 
   connectedCallback() {
     if (this.#shell) return; // already initialized (re-parenting, etc.)
@@ -42,6 +47,7 @@ export class DateChipPicker extends HTMLElement {
       body,
       exclude: '.date-picker',
       onBuild: (chip) => this.#onBuild(chip),
+      onToggle: (open) => this.#onToggle(open),
     });
 
     this.#hiddenSelect?.addEventListener('change', () => this.#renderValue());
@@ -51,6 +57,8 @@ export class DateChipPicker extends HTMLElement {
 
   // Desktop docking, toggled by picker-dock.js.
   setDocked(on) {
+    // The badge sits beside the chip, which is destroyed when docking.
+    if (on) this.#dropBadge();
     this.#shell?.setDocked(on);
     // The sliding picker had no layout while it was hidden; date-picker.js's own
     // ResizeObserver on .date-picker fires on the reveal, nudge it too.
@@ -60,6 +68,7 @@ export class DateChipPicker extends HTMLElement {
   // The chip was (re)built: fill its value slot and add the Today badge.
   #onBuild(chip) {
     this.#trigger = chip.trigger;
+    this.#panel = chip.popup.panel;
     const value = chip.trigger.querySelector('.lg-chip__value');
     value.classList.add('dcp-value');
     value.innerHTML = `
@@ -69,15 +78,42 @@ export class DateChipPicker extends HTMLElement {
     this.#valueMainEl = value.querySelector('.dcp-value__main');
     this.#valueMonthEl = value.querySelector('.dcp-value__month');
 
-    const badge = document.createElement('span');
-    badge.className = 'dcp-today-badge lg-glass lg-glass--tinted';
-    badge.dataset.i18n = 'datepicker.today';
-    badge.textContent = t('datepicker.today');
-    badge.hidden = true;
-    chip.trigger.appendChild(badge);
-    this.#todayBadgeEl = badge;
+    // Vitrium's badge: a tinted glass tag on the chip's corner (beside it, as
+    // the chip is glass). `dcp-today-badge` stays as the seasons' hook.
+    this.#dropBadge();
+    this.#open = false;
+    this.#todayBadge = createBadge({ target: chip.trigger, content: t('datepicker.today'), shown: false, tint: 'var(--tag-tint)' });
+    this.#todayBadge.el.classList.add('dcp-today-badge');
 
     this.#renderValue();
+  }
+
+  // Open: the badge goes at once. Closed: it waits for the panel to finish
+  // folding back into the chip (Vitrium reports when closing starts, not when
+  // it lands; the panel is display:none once it has), so it never shows up
+  // over the morph.
+  #onToggle(open) {
+    this.#open = open;
+    cancelAnimationFrame(this.#settleRaf);
+    this.#settleRaf = 0;
+    if (open) { this.#syncBadge(); return; }
+    const t0 = performance.now();
+    const wait = () => {
+      const landed = !this.#panel?.isConnected || this.#panel.style.display === 'none';
+      if (landed || performance.now() - t0 > 1500) { this.#settleRaf = 0; this.#syncBadge(); return; }
+      this.#settleRaf = requestAnimationFrame(wait);
+    };
+    this.#settleRaf = requestAnimationFrame(wait);
+  }
+
+  #syncBadge() {
+    if (!this.#todayBadge) return;
+    if (this.#isToday && !this.#open && !this.#settleRaf) this.#todayBadge.show(); else this.#todayBadge.hide();
+  }
+
+  #dropBadge() {
+    this.#todayBadge?.destroy();
+    this.#todayBadge = null;
   }
 
   // ── Collapsed value: "Tue 15" (bold) + "Sep" (regular), locale-aware ──
@@ -104,8 +140,10 @@ export class DateChipPicker extends HTMLElement {
     const isToday = date.getFullYear() === now.getFullYear()
       && date.getMonth() === now.getMonth()
       && date.getDate() === now.getDate();
-    this.#todayBadgeEl.hidden = !isToday;
-    this.#trigger.classList.toggle('dcp-trigger--today', isToday);
+    this.#isToday = isToday;
+    this.#todayBadge?.set(t('datepicker.today'));
+    this.#syncBadge();
+    this.#trigger?.classList.toggle('dcp-trigger--today', isToday);
   }
 
   // Re-apply locale-dependent, JS-built text: the panel's aria-label and the

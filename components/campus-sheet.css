@@ -10,7 +10,11 @@
    at least 5.5rem, or the tab bar's height plus 1.5rem on mobile. */
 .campus-sheet-content {
   --csheet-fade-bottom: 5.5rem;
-  padding-bottom: max(var(--csheet-fade-bottom), calc(var(--bn-tabbar-height, 76px) + 1.5rem));
+  /* --lg-sheet-extension: the part of the sheet under Safari's toolbar (Vitrium's
+     underToolbar). The padding adds it, so the last cards can scroll clear of
+     the toolbar; the fade doesn't, so the content scrolls on under the
+     translucent toolbar and fades out at the sheet's real bottom edge. */
+  padding-bottom: calc(max(var(--csheet-fade-bottom), calc(var(--bn-tabbar-height, 76px) + 1.5rem)) + var(--lg-sheet-extension, 0px));
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent calc(var(--lg-sheet-header-height, 4.75rem) - var(--lg-sheet-fade)), #fff var(--lg-sheet-header-height, 4.75rem), #fff calc(100% - var(--csheet-fade-bottom)), transparent 100%);
   mask-image: linear-gradient(to bottom, transparent 0, transparent calc(var(--lg-sheet-header-height, 4.75rem) - var(--lg-sheet-fade)), #fff var(--lg-sheet-header-height, 4.75rem), #fff calc(100% - var(--csheet-fade-bottom)), transparent 100%);
 }

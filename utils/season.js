@@ -475,7 +475,7 @@ export function initSeason() {
   applyGraduation();
   document.addEventListener('graduationschange', applyGraduation);
   document.addEventListener('visibilitychange', onVisible);
-  onLanguageSwitch(() => { if (graduation || (running && SEASONS[running.id].banner?.().vars)) refreshBanner(); });
+  onLanguageSwitch(() => { if (graduation || (running && SEASONS[running.id].banner?.()?.vars)) refreshBanner(); });
   window.addEventListener('seasonalchange', () => {
     apply();
     applyGraduation();

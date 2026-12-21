@@ -80,5 +80,6 @@ export async function setLocale(lang) {
   _isLangSwitch = true;
   applyTranslations();
   _isLangSwitch = false;
-  switchCallbacks.forEach(cb => cb(lang));
+  // One failing callback must not keep the others from retranslating
+  switchCallbacks.forEach(cb => { try { cb(lang); } catch (e) { console.error(e); } });
 }

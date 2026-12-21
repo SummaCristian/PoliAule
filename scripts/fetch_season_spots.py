@@ -3,7 +3,7 @@ Builds data/season-spots.json: open spots on and around each campus, where the s
 decorations stand on the Campus map (components/halloween.js puts 3D pumpkins and
 tombstones there) without ending up hidden inside a building.
 
-For every campus in data/classrooms.json (secondary ones aside), one OSM API /map call over
+For every campus in the API's /v1/classrooms (secondary ones aside), one OSM API /map call over
 a box around its buildings lists what's there. A spot is either inside an open area (park,
 garden, grass, square, pedestrian area, pitch, playground) or on a pedestrian path, at least
 CLEARANCE_M from every building outline and within NEAR_CAMPUS_M of one of the campus's own
@@ -26,7 +26,8 @@ from pathlib import Path
 
 import httpx
 
-CLASSROOMS_FILE = Path(__file__).parent.parent / "data" / "classrooms.json"
+# The campus/building/classroom list, as the app itself loads it (owned by PoliAule-Backend).
+CLASSROOMS_URL = "https://api.poliaule.com/v1/classrooms"
 OUTPUT_FILE = Path(__file__).parent.parent / "data" / "season-spots.json"
 OSM_API = "https://api.openstreetmap.org/api/0.6"
 
@@ -234,7 +235,7 @@ def campus_spots(client: httpx.Client, campus: dict) -> list[list]:
 
 
 def main() -> int:
-    campuses = json.loads(CLASSROOMS_FILE.read_text())
+    campuses = httpx.get(CLASSROOMS_URL, headers=REQUEST_HEADERS, timeout=60).raise_for_status().json()
     result = {"_attribution": "Map data (c) OpenStreetMap contributors, ODbL"}
     with httpx.Client(headers=REQUEST_HEADERS, timeout=60) as client:
         for campus in campuses:

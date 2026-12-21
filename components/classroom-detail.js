@@ -1868,7 +1868,7 @@ class ClassroomDetail {
           }
         }
 
-        // No source had this room's schedule that day (scripts/fetch.py):
+        // No source had this room's schedule that day (the backend's fetch.py):
         // say so instead of drawing an empty, free-looking bar.
         if (occupancy === null) {
           return { labelHtml, rowHtml: `

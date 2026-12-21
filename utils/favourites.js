@@ -2,7 +2,7 @@
 //
 // The value is one JSON array holding both kinds, in the order they were
 // starred (the Favourites strip shows them in that order):
-//   - a classroom: its numeric id (classroom.id in data/classrooms.json)
+//   - a classroom: its numeric id (classroom.id in /v1/classrooms)
 //   - a building:  the string "<campusId>:<building name>". Not idEdificio,
 //     which a third of the buildings don't have; the name is unique within a
 //     campus (same key as data/building-outlines.json)

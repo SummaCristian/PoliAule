@@ -1,4 +1,3 @@
+# Only for the by-hand scripts here (fetch_building_outlines.py, fetch_season_spots.py);
+# the data pipeline and its dependencies are in PoliAule-Backend.
 httpx
-beautifulsoup4
-Pillow
-pdfplumber

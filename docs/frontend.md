@@ -217,7 +217,7 @@ The following do **not** need escaping:
 
 ### Classroom photo URLs
 
-Classroom photos are served by our own API (`GET /v1/photos/:id` and `GET /v1/photos/:id/thumb`, see [api.md](./api.md)). `utils/photo.js` builds both URLs from `API_BASE` and the classroom's numeric `id`. No URL is ever read out of a response, so the browser only loads photos from our own API. The PoliMi URLs (`docmanager.polimi.it`) are only fetched server-side, by `scripts/fetch_photos.py`.
+Classroom photos are served by our own API (`GET /v1/photos/:id` and `GET /v1/photos/:id/thumb`, see [api.md](https://github.com/SummaCristian/PoliAule-Backend/blob/main/docs/api.md)). `utils/photo.js` builds both URLs from `API_BASE` and the classroom's numeric `id`. No URL is ever read out of a response, so the browser only loads photos from our own API. The PoliMi URLs (`docmanager.polimi.it`) are only fetched server-side, by the backend's `fetch_photos.py`.
 
 If a photo fails to load (a 404 for an `idfoto` whose image couldn't be fetched, or a decode error), `markPhotoBroken()` records the room. `_loadPhoto()` then removes the photo container and backdrop, and the room shows as photo-less for the rest of the session instead of being asked for again on every render.
 

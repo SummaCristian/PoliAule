@@ -4,7 +4,7 @@
    .lg-ring. Keep only the rim shadow on the surface itself; the soft ring
    below it is drawn by Vitrium's glass stylesheet. */
 .lg-ring:not(.lg-glass),
-:where(*:has(> .lg-ring-layer)) {
+:where(.lg-ring-host) {
   box-shadow: var(--lg-shadow-rim) !important;
 }
 

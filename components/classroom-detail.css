@@ -581,7 +581,7 @@ body.detail-open .tab-content {
 
 /* The ring layer below tracks the title pill, not this full-width sticky row.
    Keep the shared ring helper from outlining the entire container. */
-.detail-title-row:has(> .detail-title-ring) {
+.detail-title-row.lg-ring-host {
   box-shadow: none !important;
 }
 

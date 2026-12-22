@@ -859,7 +859,7 @@ body.info-open .header-title-btn {
 
 /* The ring layer below belongs to the number disc, not the row: keep the
    shared ring helper (style.css) from outlining each whole <li>. */
-.info-steps li:has(> .lg-ring-layer) {
+.info-steps li.lg-ring-host {
   box-shadow: none !important;
 }
 

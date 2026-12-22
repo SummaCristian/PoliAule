@@ -443,7 +443,7 @@ class InfoPage {
     const badgeText = this._badgeEl?.textContent ?? '';
     const variant = showBadge ? 'beta' : 'main';
     const platform = detectPlatform();
-    const steps = (key, n) => Array.from({ length: n }, (_, i) => `<li><span class="lg-ring-layer" aria-hidden="true"></span>${t(`info.pwa.${key}.step${i + 1}`)}</li>`).join('');
+    const steps = (key, n) => Array.from({ length: n }, (_, i) => `<li class="lg-ring-host"><span class="lg-ring-layer" aria-hidden="true"></span>${t(`info.pwa.${key}.step${i + 1}`)}</li>`).join('');
     // While a season is on, its logo (the usual one dressed up) is the hero,
     // larger and out of the icon's frame
     const seasonHero = shownHero();
@@ -476,7 +476,7 @@ class InfoPage {
 
         <!-- The two sites, as big glass badges -->
         <div class="badge-container">
-          <a href="https://poliaule.com" target="_blank" rel="noopener" class="info-badge info-badge--stable lg-ring--soft lg-elevation-high liquid-glass">
+          <a href="https://poliaule.com" target="_blank" rel="noopener" class="info-badge info-badge--stable lg-ring-host lg-ring--soft lg-elevation-high liquid-glass">
             <span class="lg-ring-layer" aria-hidden="true"></span>
             ${iconImg('main', 56)}
             <span class="badge-text">
@@ -485,7 +485,7 @@ class InfoPage {
               <span class="badge-description">${t('info.badge.stableDesc')}</span>
             </span>
           </a>
-          <a href="https://beta.poliaule.com" target="_blank" rel="noopener" class="info-badge info-badge--beta lg-ring--soft lg-elevation-high liquid-glass">
+          <a href="https://beta.poliaule.com" target="_blank" rel="noopener" class="info-badge info-badge--beta lg-ring-host lg-ring--soft lg-elevation-high liquid-glass">
             <span class="lg-ring-layer" aria-hidden="true"></span>
             ${iconImg('beta', 56)}
             <span class="badge-text">

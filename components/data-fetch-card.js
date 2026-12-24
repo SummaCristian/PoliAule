@@ -1,6 +1,6 @@
 import { createMorphPopup, attachLiquidGlass, createButton } from 'vitrium';
 import { ownBack } from '../utils/back-stack.js';
-import { classroomsData, lastFetchedAt, publishedDates, fetchStatus, formatDateYYYYMMDD } from '../available-rooms-script.js';
+import { classroomsData, lastFetchedAt, publishedDates, nothingPublished, isHoliday, fetchStatus, formatDateYYYYMMDD } from '../available-rooms-script.js';
 import { t, getLocale, animateI18nElement } from '../i18n.js';
 import { createTimeFormatter } from '../utils/time-format.js';
 import { HIDE_SUNDAYS_KEY } from './settings.js';
@@ -76,6 +76,19 @@ function snapshot() {
   const issue = offline ? 'offline' : fetchStatus.issue;
   const glyph = fetching ? 'spinner' : offline ? 'offline' : 'dot';
 
+  // The server answered, with no day from today on: PoliMi is closed, or the
+  // server is behind
+  if (!tone && nothingPublished && !fetching && !issue) {
+    const closed = isHoliday(formatDateYYYYMMDD(new Date()));
+    return {
+      tone: closed ? 'neutral' : 'red', glyph, fetching, issue,
+      hasData: false,
+      icon: closed ? 'hgi-door-lock' : TONE_ICONS.red,
+      title: t(closed ? 'data.closedTitle' : 'data.redTitle'),
+      desc: t(closed ? 'data.closedDesc' : 'data.serverBehind'),
+    };
+  }
+
   if (!tone) {
     // No data: the headline says what's happening instead
     const key = fetching ? 'loading' : issue ?? 'noData';
@@ -134,7 +147,7 @@ function renderGlyph(s) {
   glyph.toggleAttribute('data-issue', !!(s.hasData && s.issue && !s.fetching));
   const dot = glyph.querySelector('.pulse-indicator');
   dot.classList.remove('green', 'yellow', 'red');
-  if (s.hasData || s.issue) dot.classList.add(s.hasData ? s.tone : 'red');
+  if (s.tone !== 'neutral') dot.classList.add(s.tone);
 }
 
 // The button's name carries the state too: its glyph is only a colour or a shape

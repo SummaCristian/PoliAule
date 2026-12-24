@@ -33,6 +33,7 @@ if (ENV_LABEL) {
 
 import {
   classroomsData,
+  nothingPublished,
   findAvailableClassrooms,
   fetchClassroomsData,
   loadCachedClassroomsData,
@@ -590,7 +591,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       retranslateCampusBuildingsPage();
       renderFavourites();
       const container = document.getElementById('available-classrooms-results');
-      if (!container.classList.contains('empty')) {
+      if (container.dataset.searched) {
         document.getElementById('available-classrooms-form').dispatchEvent(
           new Event('submit', { cancelable: true, bubbles: true })
         );
@@ -675,7 +676,7 @@ async function initOccupancyData() {
 // until a later check brings some (refreshOccupancyUi).
 let occupancyPopulated = false;
 function populateOccupancyUi() {
-  if (!classroomsData.length) {
+  if (!classroomsData.length && !nothingPublished) {
     renderDataStatus();
     return;
   }
@@ -711,7 +712,7 @@ document.getElementById('available-classrooms-form').addEventListener('submit', 
 
 
   // Check if data was already fetched
-  if (!classroomsData.length) {
+  if (!classroomsData.length && !nothingPublished) {
     console.warn('Data not yet loaded, please wait...');
     return;
   }
@@ -811,6 +812,7 @@ function buildAvailableClassroomsResults(container, results, date, from, to, cam
 
   if (results.length === 0) {
     if (campusId && isCampusClosedAllDay(campusId, date)) renderCampusClosedContainer(container, campusId, date);
+    else if (nothingPublished) renderNothingPublishedContainer(container);
     else renderNoResultsClassroomsContainer(container);
     return;
   }
@@ -898,6 +900,18 @@ function renderNoResultsClassroomsContainer(container) {
     <i class="hgi-stroke hgi-search-remove empty-container-icon" aria-hidden="true"></i>
     <p class="empty-container-title">${t('results.noResultsTitle')}</p>
     <p class="empty-container-subtitle">${t('results.noResultsSubtitle')}</p>
+  `;
+}
+
+// The empty state when the server has no day from today on, and it's not a
+// holiday: the data is behind, which says nothing about the rooms.
+function renderNothingPublishedContainer(container) {
+  container.classList.add('empty');
+
+  container.innerHTML = `
+    <i class="hgi-stroke hgi-cloud-off empty-container-icon" aria-hidden="true"></i>
+    <p class="empty-container-title">${t('data.noDataTitle')}</p>
+    <p class="empty-container-subtitle">${t('data.serverBehind')}</p>
   `;
 }
 
@@ -1097,7 +1111,8 @@ function refreshOccupancyUi() {
   document.dispatchEvent(new CustomEvent('occupancychange'));
 
   const resultsContainer = document.getElementById('available-classrooms-results');
-  if (resultsContainer && !resultsContainer.classList.contains('empty')) {
+  // An empty result (campus closed, no rooms) is redone too: the new data may fill it
+  if (resultsContainer?.dataset.searched) {
     document.getElementById('available-classrooms-form').dispatchEvent(
       new Event('submit', { cancelable: true, bubbles: true })
     );
@@ -1111,7 +1126,7 @@ function setupLiveSearch() {
   const results = document.getElementById('available-classrooms-results');
 
   function trigger() {
-    if (!classroomsData.length || !results.dataset.searched) return;
+    if ((!classroomsData.length && !nothingPublished) || !results.dataset.searched) return;
     form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
   }
 

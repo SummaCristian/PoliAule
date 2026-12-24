@@ -163,6 +163,8 @@
   "data.serverDesc": "Il server di PoliAule ha avuto un problema. Riprova tra un po'.",
   "data.noDataTitle": "Ancora nessun dato",
   "data.noDataDesc": "La disponibilità delle aule non è ancora stata caricata.",
+  "data.closedTitle": "PoliMi è chiuso",
+  "data.closedDesc": "Il PoliMi è chiuso per le festività, quindi non ci sono disponibilità da mostrare.",
   "data.published": "Pubblicati {time}",
   "data.checked": "Controllato {time}",
   "data.notChecked": "Non ancora controllato",

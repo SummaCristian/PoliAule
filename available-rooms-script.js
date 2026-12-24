@@ -17,6 +17,21 @@ export let lastFetchedAt = null;
 // fetchClassroomsDataOnce), so classroomsData can briefly hold fewer of them.
 export let publishedDates = [];
 
+// The list is in, but holds no day from today on: PoliMi is closed for longer
+// than the backend's week (Christmas, August), or the backend has fallen
+// behind. There's an answer to show, just no days in it.
+export let nothingPublished = false;
+
+// Takes in a list of dates, leaving out the days already past: the backend
+// doesn't replace the list while there are no new days to fetch, so on a
+// closure it still names the last open day. Returns the dates kept.
+function setPublishedDates(dates) {
+  const today = formatDateYYYYMMDD(new Date());
+  publishedDates = dates.filter(date => date >= today);
+  nothingPublished = !publishedDates.length;
+  return publishedDates;
+}
+
 // What fetching is up to, for the data status button and its card
 // (components/data-fetch-card.js), told of every change by a
 // 'datafetchstatus' event on document. `issue` is why the last check didn't go
@@ -180,10 +195,8 @@ export async function loadCachedClassroomsData() {
 
   const list = await readCachedJson(cache, occupationsListUrl(apiBase));
   if (!list) return false;
-  const today = formatDateYYYYMMDD(new Date());
-  const dates = list.data.dates.filter(date => date >= today);
+  const dates = setPublishedDates(list.data.dates);
   lastFetchedAt = list.data.generated_at ?? null;
-  publishedDates = dates;
 
   const [days, openingHours] = await Promise.all([
     Promise.all(dates.map(date => readCachedJson(cache, occupationUrl(apiBase, date))))
@@ -230,9 +243,9 @@ async function fetchClassroomsDataOnce({ getFirstDate = null, onFirstDay = null 
     const cache = await openDataCache();
     const apiBase = getApiBase();
     const list = await fetchJson(cache, occupationsListUrl(apiBase));
-    const { dates } = list.data;
+    const shownDates = classroomsData.map(day => day.date).join();
+    const dates = setPublishedDates(list.data.dates);
     lastFetchedAt = list.data.generated_at ?? null;
-    publishedDates = dates;
     if (list.error) outcome.issue = issueOf(list.error);
     else outcome.lastCheck = new Date();
 
@@ -274,7 +287,9 @@ async function fetchClassroomsDataOnce({ getFirstDate = null, onFirstDay = null 
     // Days the API no longer lists would otherwise sit in the cache forever
     if (cache && list.changed) pruneCachedDays(cache, apiBase, dates);
 
-    return list.changed || !!openingHours?.changed || days.some(day => day.changed);
+    // A day that ended since the last draw is a change too, even if all are 304s
+    return list.changed || !!openingHours?.changed || days.some(day => day.changed)
+      || classroomsData.map(day => day.date).join() !== shownDates;
   } catch (error) {
     console.error('Error fetching classrooms data:', error);
     outcome.issue = issueOf(error);
@@ -425,7 +440,7 @@ export function getBuildingOpening(building, dateKey) {
 }
 
 // Whether dateKey ("YYYYMMDD") falls in one of polimi.it's holiday periods.
-function isHoliday(dateKey) {
+export function isHoliday(dateKey) {
   const isoDate = `${dateKey.slice(0, 4)}-${dateKey.slice(4, 6)}-${dateKey.slice(6, 8)}`;
   return !!holidayPeriods?.some(p => p.start <= isoDate && isoDate <= p.end);
 }
@@ -435,6 +450,8 @@ function isHoliday(dateKey) {
 // loaded, since getBuildingOpening() then treats buildings as open.
 export function isCampusClosedAllDay(campusId, date) {
   const formattedDate = formatDateYYYYMMDD(new Date(date));
+  // Holidays have no day data to look the buildings up in
+  if (isHoliday(formattedDate)) return true;
   const dayData = classroomsData.find(day => day.date === formattedDate);
   const buildings = dayData?.campuses.find(c => c.id === campusId)?.buildings;
   if (!buildings?.length) return false;

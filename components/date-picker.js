@@ -1,6 +1,6 @@
 import { createBadge } from 'vitrium';
 import { getLocale, t } from '../i18n.js';
-import { classroomsData, publishedDates } from '../available-rooms-script.js';
+import { classroomsData, publishedDates, nothingPublished, formatDateYYYYMMDD } from '../available-rooms-script.js';
 import { createPillSelector } from './pill-selector.js';
 import { graduationOn, graduationCampus } from '../utils/graduation.js';
 
@@ -58,7 +58,10 @@ export function setupDatePicker(getPreferInitialDate = () => null) {
   const datePicker = document.getElementById('date-picker');
   // Every published day, loaded or not: on a first visit the others arrive
   // after the first one (available-rooms-script.js's fetchClassroomsData)
-  const availableDates = publishedDates.length ? publishedDates : classroomsData.map(day => day.date);
+  let availableDates = publishedDates.length ? publishedDates : classroomsData.map(day => day.date);
+  // Nothing published from today on (a long closure): today stands alone, and
+  // the results say why there's nothing
+  if (!availableDates.length && nothingPublished) availableDates = [formatDateYYYYMMDD(new Date())];
   // No data yet (a first visit the server didn't answer): it stays loading
   if (!availableDates.length) return;
   const toInputFormat = d => `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`;
@@ -83,6 +86,8 @@ export function setupDatePicker(getPreferInitialDate = () => null) {
 
   // Generate every day from min to max, including skipped ones
   const allDates = [];
+  const previousValue = datePicker.value;
+  datePicker.innerHTML = ''; // the last setup's options, whose days may be over
   const parseLocalFromKey = key => {
     const [y, m, d] = [key.slice(0, 4), key.slice(4, 6), key.slice(6, 8)].map(Number);
     return new Date(y, m - 1, d);
@@ -125,6 +130,10 @@ export function setupDatePicker(getPreferInitialDate = () => null) {
     `;
     container.appendChild(el);
   });
+  // Keep the day that was picked. With none, or one that's gone, the select falls
+  // on its first option without a `change`, so say so: the chip's label follows it.
+  if ([...datePicker.options].some(o => o.value === previousValue)) datePicker.value = previousValue;
+  if (datePicker.value !== previousValue) datePicker.dispatchEvent(new Event('change', { bubbles: true }));
   markGraduationDays();
 
   // --- Indicator logic (drag/spring physics ported from bottom-nav.js's

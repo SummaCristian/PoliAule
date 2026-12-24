@@ -5,7 +5,7 @@
 
 import { t, getLocale, setLocale, onLanguageSwitch, animateI18nElement, STORAGE_KEY as LOCALE_KEY } from '../i18n.js';
 import { settingsPage } from './settings-page.js';
-import { classroomsData } from '../available-rooms-script.js';
+import { classroomsData } from '../classroom-search-data.js';
 import { selectCampusById } from './campus-picker.js';
 import { isSecondaryCampus } from '../utils/secondary.js';
 import { STORAGE_KEY as TIME_FORMAT_KEY } from '../utils/time-format.js';
@@ -189,7 +189,7 @@ function buildCampusSection() {
 
   function populateCampusSelect() {
     campusSelect.innerHTML = '';
-    const campuses = classroomsData[0]?.campuses?.filter(c => c.buildings.length > 0) ?? [];
+    const campuses = classroomsData?.filter(c => c.buildings.length > 0) ?? [];
     if (campuses.length === 0) {
       const opt = document.createElement('option');
       opt.value = '';

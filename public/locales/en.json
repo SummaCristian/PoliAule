@@ -176,6 +176,8 @@
   "data.serverDesc": "PoliAule's server ran into a problem. Try again in a little while.",
   "data.noDataTitle": "No data yet",
   "data.noDataDesc": "Classroom availability hasn't been loaded yet.",
+  "data.closedTitle": "PoliMi is closed",
+  "data.closedDesc": "PoliMi is closed for the holidays, so there's no classroom availability to show.",
   "data.published": "Published {time}",
   "data.checked": "Checked {time}",
   "data.notChecked": "Not checked yet",
